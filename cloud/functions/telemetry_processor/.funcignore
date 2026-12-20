@@ -1,0 +1,39 @@
+﻿# Python environment
+.venv*/
+.python_packages/
+
+# Tests
+tests
+tests/**
+**/tests/**
+
+# Python cache
+__pycache__
+__pycache__/**
+**/__pycache__/**
+.pytest_cache/
+
+# Development dependencies
+requirements-dev.txt
+
+# Git and local configuration
+.git/
+.env
+.venvs/
+local.settings.json
+
+# Temporary deployment directories
+temp/
+unpacked/
+
+# Azurite local state
+__azurite_db_*
+__blobstorage__/
+__queuestorage__/
+__tablestorage__/
+AzuriteConfig
+
+# Python bytecode
+*.pyc
+
+deployment-inspection/

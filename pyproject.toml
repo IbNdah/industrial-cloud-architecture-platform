@@ -15,4 +15,6 @@ line_length = 88
 py_version = 311
 skip = [".venv", "data", ".git"]
 [tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "strict"
 asyncio_default_fixture_loop_scope = "function"

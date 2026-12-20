@@ -26,6 +26,7 @@ def test_azure_configuration_derives_connection_parameters():
     config = GatewayConfig(
         transport="azure_iot_hub",
         iot_hub_hostname="test.azure-devices.net",
+        iot_hub_device_endpoint="test.device.azure-devices.net",
         iot_hub_device_id="edge-gateway-01",
         iot_hub_device_key="test-secret",
     )
@@ -43,6 +44,7 @@ def test_device_key_is_hidden_from_object_representation():
     config = GatewayConfig(
         transport="azure_iot_hub",
         iot_hub_hostname="test.azure-devices.net",
+        iot_hub_device_endpoint="test.device.azure-devices.net",
         iot_hub_device_id="edge-gateway-01",
         iot_hub_device_key="test-secret",
     )
@@ -97,6 +99,7 @@ def test_azure_requires_connection_credentials(field, error_message):
     parameters = {
         "transport": "azure_iot_hub",
         "iot_hub_hostname": "test.azure-devices.net",
+        "iot_hub_device_endpoint": "test.device.azure-devices.net",
         "iot_hub_device_id": "edge-gateway-01",
         "iot_hub_device_key": "test-secret",
     }
@@ -106,13 +109,24 @@ def test_azure_requires_connection_credentials(field, error_message):
         GatewayConfig(**parameters)
 
 
+def test_azure_requires_device_endpoint():
+    with pytest.raises(ValueError, match="IOTHUB_DEVICE_ENDPOINT"):
+        GatewayConfig(
+            transport="azure_iot_hub",
+            iot_hub_hostname="test.azure-devices.net",
+            iot_hub_device_id="edge-gateway-01",
+            iot_hub_device_key="test-secret",
+        )
+
+
 def test_invalid_azure_hostname_is_rejected():
     with pytest.raises(ValueError, match="iot_hub_hostname"):
         GatewayConfig(
             transport="azure_iot_hub",
-            iot_hub_hostname="https://test.azure-devices.net",
-            iot_hub_device_id="edge-gateway-01",
-            iot_hub_device_key="test-secret",
+            iot_hub_hostname="mqtt://invalid-hostname",
+            iot_hub_device_endpoint="test.device.azure-devices.net",
+            iot_hub_device_id="industrial-edge-gateway",
+            iot_hub_device_key="test-key",
         )
 
 
@@ -139,6 +153,7 @@ def test_from_env_loads_azure_configuration():
     environment = {
         "GATEWAY_TRANSPORT": "azure_iot_hub",
         "IOTHUB_HOSTNAME": "test.azure-devices.net",
+        "IOTHUB_DEVICE_ENDPOINT": "test.device.azure-devices.net",
         "IOTHUB_DEVICE_ID": "edge-gateway-01",
         "IOTHUB_DEVICE_KEY": "test-secret",
     }
@@ -149,6 +164,8 @@ def test_from_env_loads_azure_configuration():
     assert config.transport == "azure_iot_hub"
     assert config.iot_hub_device_id == "edge-gateway-01"
     assert config.iot_hub_device_key == "test-secret"
+    assert config.effective_host == "test.device.azure-devices.net"
+    assert config.effective_port == 8883
 
 
 def test_invalid_environment_port_conversion_is_rejected():

@@ -6,12 +6,15 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from edge.industrial_gateway.config import GatewayConfig
 from edge.industrial_gateway.mqtt_publisher import MqttPublisher
 from edge.industrial_gateway.opcua_client import IndustrialOPCUAClient
 from edge.industrial_gateway.sqlite_buffer import SQLiteTelemetryBuffer
 from edge.industrial_gateway.telemetry_validator import normalize_telemetry
 
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 logger = logging.getLogger(__name__)
 
 ACQUISITION_INTERVAL_SECONDS = 5

@@ -189,6 +189,10 @@ class MqttPublisher:
 
         try:
             result.wait_for_publish(timeout=self._publish_timeout)
+            logger.info(
+                "MQTT PUBACK received: message_id=%s, topic=%s", result.mid, topic
+            )
+
         except (RuntimeError, ValueError) as exc:
             raise ConnectionError(
                 f"MQTT publication failed for {topic}: {exc}"

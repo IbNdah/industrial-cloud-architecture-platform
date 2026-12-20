@@ -15,6 +15,7 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 from asyncua import Server
 
+from edge.industrial_gateway.config import GatewayConfig
 from edge.industrial_gateway.gateway import IndustrialGateway
 from simulator.industrial_assets.opcua_server import (
     NAMESPACE_URI,
@@ -131,6 +132,11 @@ class TestGatewayMqttIntegration(unittest.IsolatedAsyncioTestCase):
                         mqtt_host="127.0.0.1",
                         mqtt_port=mqtt_port,
                         database_path=str(database_path),
+                        config=GatewayConfig(
+                            transport="local_mqtt",
+                            mqtt_host="127.0.0.1",
+                            mqtt_port=mqtt_port,
+                        ),
                     )
                     gateway.stop_signal_path = test_path / "gateway.stop"
 

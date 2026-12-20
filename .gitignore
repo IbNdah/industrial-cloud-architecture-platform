@@ -1,33 +1,51 @@
-
+﻿
 # Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
 venv/
+**/.venvs/
 .coverage
 htmlcov/
+
+# Azure Functions local configuration
+**/local.settings.json
 
 # Environment and secrets
 .env
 .env.*
 !.env.example
-local.settings.json
 *.pem
 *.key
 *.pfx
 
 # Terraform
-**/.terraform/*
+**/.terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
+tfplan
+*plan.json
 crash.log
 override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
-.terraform.lock.hcl
+/state-backup/
+
+# Local Terraform variables
+*.tfvars
+!*.tfvars.example
+
+# Azure Storage Emulator / Azurite
+**/AzuriteConfig
+**/__azurite_db_*
+**/__blobstorage__/
+
+# Deployment artifacts
+**/deployment-inspection/
+*.zip
 
 # IDE
 .vscode/
@@ -45,28 +63,3 @@ data/
 *.db
 *.sqlite
 *.sqlite3
-
-```
-
-### `.editorconfig`
-
-<CodeBlock language="ini" editable>
-root = true
-
-[*]
-charset = utf-8
-end_of_line = lf
-insert_final_newline = true
-trim_trailing_whitespace = true
-
-[*.py]
-indent_style = space
-indent_size = 4
-
-[*.{yml,yaml,json,tf,md}]
-indent_style = space
-indent_size = 2
-
-[*.ps1]
-indent_style = space
-indent_size = 4

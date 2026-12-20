@@ -1,7 +1,10 @@
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
+
+from dotenv import load_dotenv
 
 TransportType = Literal["local_mqtt", "azure_iot_hub"]
 
@@ -21,6 +24,7 @@ class GatewayConfig:
 
     # Azure IoT Hub settings
     iot_hub_hostname: str | None = None
+    iot_hub_device_endpoint: str | None = None
     iot_hub_device_id: str | None = None
     iot_hub_device_key: str | None = field(default=None, repr=False)
     sas_token_ttl_seconds: int = 3600
@@ -61,6 +65,14 @@ class GatewayConfig:
             if not self.iot_hub_hostname:
                 raise ValueError("IOTHUB_HOSTNAME is required")
 
+            if not self.iot_hub_device_endpoint:
+                raise ValueError("IOTHUB_DEVICE_ENDPOINT is required")
+
+            if "://" in self.iot_hub_device_endpoint or "/" in self.iot_hub_device_endpoint:
+                raise ValueError(
+                    "iot_hub_device_endpoint must contain only the hostname"
+                )
+
             if not self.iot_hub_device_id:
                 raise ValueError("IOTHUB_DEVICE_ID is required")
 
@@ -73,7 +85,9 @@ class GatewayConfig:
     @property
     def effective_host(self) -> str:
         if self.transport == "azure_iot_hub":
-            return self.iot_hub_hostname or ""
+            if not self.iot_hub_device_endpoint:
+                raise ValueError("IOTHUB_DEVICE_ENDPOINT is required for Azure IoT Hub")
+            return self.iot_hub_device_endpoint
 
         return self.mqtt_host
 
@@ -96,6 +110,10 @@ class GatewayConfig:
 
     @classmethod
     def from_env(cls) -> "GatewayConfig":
+        # Resolve the repository-level .env independently of the current working directory.
+        project_root = Path(__file__).resolve().parents[2]
+        load_dotenv(project_root / ".env", override=False)
+
         transport = os.getenv("GATEWAY_TRANSPORT", "local_mqtt")
 
         return cls(
@@ -109,6 +127,7 @@ class GatewayConfig:
                 "industrial/assets/{asset_id}/telemetry",
             ),
             iot_hub_hostname=os.getenv("IOTHUB_HOSTNAME"),
+            iot_hub_device_endpoint=os.getenv("IOTHUB_DEVICE_ENDPOINT"),
             iot_hub_device_id=os.getenv("IOTHUB_DEVICE_ID"),
             iot_hub_device_key=os.getenv("IOTHUB_DEVICE_KEY"),
             sas_token_ttl_seconds=int(
