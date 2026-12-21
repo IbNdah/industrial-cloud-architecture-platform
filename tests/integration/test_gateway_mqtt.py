@@ -67,6 +67,10 @@ class TestGatewayMqttIntegration(unittest.IsolatedAsyncioTestCase):
                 encoding="utf-8",
             )
 
+            # Mosquitto may run under a different user on linux.
+            os.chmod(test_path, 0o755)
+            os.chmod(config_path, 0o644)
+
             broker = subprocess.Popen(
                 [
                     MOSQUITTO_EXECUTABLE,
