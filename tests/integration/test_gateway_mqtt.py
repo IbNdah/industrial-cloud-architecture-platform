@@ -74,7 +74,8 @@ class TestGatewayMqttIntegration(unittest.IsolatedAsyncioTestCase):
                     str(config_path),
                 ],
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                text=True,
             )
 
             subscriber = mqtt.Client(
@@ -110,7 +111,11 @@ class TestGatewayMqttIntegration(unittest.IsolatedAsyncioTestCase):
 
                 while time.monotonic() < deadline:
                     if broker.poll() is not None:
-                        self.fail("Mosquitto process exited unexpectedly")
+                        broker_error = broker.stderr.read()
+                        self.fail(
+                            f"Mosquitto process exited unexpectedly "
+                            f"with code {broker.returncode}:\n{broker_error}"
+                        )
 
                     try:
                         with socket.create_connection(
