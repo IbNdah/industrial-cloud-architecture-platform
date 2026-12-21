@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import os
 from pathlib import Path
 
 from asyncua import Server
@@ -10,7 +11,11 @@ from asyncua.common.node import Node
 from simulator.industrial_assets.models import AssetConfig
 from simulator.industrial_assets.simulator import ASSETS, IndustrialSimulator
 
-ENDPOINT = "opc.tcp://127.0.0.1:4840/industrial/"
+ENDPOINT = os.getenv(
+    "OPCUA_SERVER_ENDPOINT",
+    "opc.tcp://127.0.0.1:4840/industrial/",
+)
+
 NAMESPACE_URI = "urn:industrial-cloud-architecture-platform"
 UPDATE_INTERVAL_SECONDS = 5
 ASSETS_BY_ID = {asset.asset_id: asset for asset in ASSETS}

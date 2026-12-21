@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import os
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -159,7 +160,13 @@ async def main() -> None:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
-    gateway = IndustrialGateway()
+    gateway = IndustrialGateway(
+        opcua_endpoint=os.getenv(
+            "OPCUA_ENDPOINT",
+            "opc.tcp://127.0.0.1:4840/industrial/",
+        )
+    )
+
     await gateway.start()
 
     try:

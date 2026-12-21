@@ -1,0 +1,55 @@
+services:
+  industrial-simulator:
+    build:
+      context: .
+      dockerfile: Dockerfile.simulator
+    container_name: industrial-simulator
+    restart: unless-stopped
+    environment:
+      OPCUA_SERVER_ENDPOINT: opc.tcp://0.0.0.0:4840/industrial/
+    expose:
+      - "4840"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; s=socket.socket(); s.settimeout(2); result=s.connect_ex(('127.0.0.1',4840)); s.close(); exit(result)"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: industrial-mosquitto
+    restart: unless-stopped
+    volumes:
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+    expose:
+      - "1883"
+
+  edge-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: industrial-edge-gateway
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      OPCUA_ENDPOINT: opc.tcp://industrial-simulator:4840/industrial/
+    volumes:
+      - gateway-data:/app/data
+    depends_on:
+      industrial-simulator:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+
+volumes:
+  gateway-data:
+  mosquitto-data:
+  mosquitto-log:
