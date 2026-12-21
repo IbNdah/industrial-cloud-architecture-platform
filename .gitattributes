@@ -1,0 +1,9 @@
+# Default line endings
+* text=auto
+
+# Keep diagrams in LF
+*.drawio text eol=lf
+*.svg text eol=lf
+
+# Keep shell scripts in LF
+*.sh text eol=lf
