@@ -53,29 +53,15 @@ class TestGatewayMqttIntegration(unittest.IsolatedAsyncioTestCase):
     """Verify OPC UA acquisition, SQLite persistence and MQTT delivery."""
 
     async def test_gateway_publishes_all_assets_to_mqtt(self):
-        with tempfile.TemporaryDirectory(dir=Path.cwd()) as temp_dir:
+        with tempfile.TemporaryDirectory() as temp_dir:
             test_path = Path(temp_dir)
             mqtt_port = get_free_port()
             database_path = test_path / "gateway.db"
-            config_path = test_path / "mosquitto.conf"
-
-            config_path.write_text(
-                f"listener {mqtt_port} 127.0.0.1\n"
-                "allow_anonymous true\n"
-                "persistence false\n"
-                "log_type error\n",
-                encoding="utf-8",
-            )
-
-            # Mosquitto may run under a different user on linux.
-            os.chmod(test_path, 0o755)
-            os.chmod(config_path, 0o644)
-
             broker = subprocess.Popen(
                 [
                     MOSQUITTO_EXECUTABLE,
-                    "-c",
-                    str(config_path),
+                    "-p",
+                    str(mqtt_port),
                 ],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
