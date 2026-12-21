@@ -2,7 +2,9 @@
 
 import asyncio
 import json
+import os
 import queue
+import shutil
 import socket
 import sqlite3
 import subprocess
@@ -25,8 +27,19 @@ from simulator.industrial_assets.opcua_server import (
 from simulator.industrial_assets.simulator import IndustrialSimulator
 
 OPCUA_ENDPOINT = "opc.tcp://127.0.0.1:4851/industrial/"
-MOSQUITTO_EXECUTABLE = r"C:\Program Files\mosquitto\mosquitto.exe"
 EXPECTED_ASSETS = {"M-101", "M-102", "P-101", "C-101", "F-101"}
+
+MOSQUITTO_EXECUTABLE = (
+    os.getenv("MOSQUITTO_EXECUTABLE")
+    or shutil.which("mosquitto")
+    or (r"C:\Program Files\mosquitto\mosquitto.exe" if os.name == "nt" else None)
+)
+
+if MOSQUITTO_EXECUTABLE is None:
+    raise RuntimeError(
+        "Mosquitto executable not found. Install Mosquitto or set "
+        "MOSQUITTO_EXECUTABLE."
+    )
 
 
 def get_free_port() -> int:
