@@ -27,15 +27,11 @@ The use case is a small smart manufacturing environment. Five assets generate op
 
 ![Current Industrial Cloud architecture](docs/diagrams/current-architecture.svg)
 
-[Editable diagrams.net source](docs/diagrams/current-architecture.drawio)
-
 This is the architecture that is running today. The simulator and OPC UA server, Edge Gateway, and Mosquitto broker run as Docker containers. The Gateway keeps a persistent local SQLite buffer and forwards telemetry to Azure, where an Azure Function processes the events and stores them in PostgreSQL. The diagram reflects the S4 implementation rather than an aspirational design.
 
 ### Target Architecture
 
 ![Target Industrial Cloud architecture](docs/diagrams/target-architecture.svg)
-
-[Editable diagrams.net source](docs/diagrams/target-architecture.drawio)
 
 The target view shows where I intend to take the platform next. The simulated assets will be replaced or complemented by real industrial equipment connected through PLCs and the OT environment. An industrial DMZ will separate the plant network from the cloud-facing components. The application and visualization layer, including Grafana, is part of the planned S5 work.
 
