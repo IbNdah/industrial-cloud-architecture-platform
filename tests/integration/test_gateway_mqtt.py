@@ -53,7 +53,7 @@ class TestGatewayMqttIntegration(unittest.IsolatedAsyncioTestCase):
     """Verify OPC UA acquisition, SQLite persistence and MQTT delivery."""
 
     async def test_gateway_publishes_all_assets_to_mqtt(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as temp_dir:
             test_path = Path(temp_dir)
             mqtt_port = get_free_port()
             database_path = test_path / "gateway.db"
